@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#151008" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <title>Bible App — Manuscript Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="branding">BIBLE APP · MANUSCRIPT STUDY</div>
+    <div class="top-controls">
+      <select id="bookSelect" class="select"></select>
+      <select id="chapterSelect" class="select select-small"></select>
+      <select id="translationSelect" class="select select-small" title="Only KJV text is bundled in this build">
+        <option value="KJV">KJV</option>
+      </select>
+    </div>
+    <div class="toolbar">
+      <button id="prevChapterBtn" class="btn">◀ Prev</button>
+      <button id="nextChapterBtn" class="btn">Next ▶</button>
+      <button id="speakChapterBtn" class="btn btn-voice">Eve: Read chapter</button>
+      <button id="stopSpeechBtn" class="btn">Stop</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="read">Read</button>
+    <button class="tab" data-tab="search">Search</button>
+    <button class="tab" data-tab="saved">Saved</button>
+    <button class="tab" data-tab="notes">Notes</button>
+    <button class="tab" data-tab="otto">Otto</button>
+    <button class="tab" data-tab="settings">Tools</button>
+  </nav>
+
+  <main>
+    <section id="tab-read" class="page active">
+      <div class="legend">
+        <span><i class="swatch red"></i> Major variant</span>
+        <span><i class="swatch orange"></i> Moderate</span>
+        <span><i class="swatch yellow"></i> Minor</span>
+        <span class="legend-note">Tap a verse for details, cross references, notes, and speech.</span>
+      </div>
+      <div id="chapterTitle" class="chapter-title"></div>
+      <div id="verseList" class="verse-list"></div>
+    </section>
+
+    <section id="tab-search" class="page">
+      <div class="panel">
+        <div class="search-row">
+          <input id="searchInput" class="search-input" placeholder="Search word or phrase" />
+          <button id="searchBtn" class="btn btn-primary">Search</button>
+        </div>
+        <div id="searchStatus" class="subtle">Search builds an index on first use, then stays fast.</div>
+        <div id="searchResults" class="result-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-saved" class="page">
+      <div class="panel">
+        <h2>Saved verses</h2>
+        <div id="savedVerses" class="result-list"></div>
+        <h2>Highlights</h2>
+        <div id="savedHighlights" class="result-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="page">
+      <div class="panel">
+        <h2>Your notes</h2>
+        <div id="allNotes" class="result-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-otto" class="page">
+      <div class="panel">
+        <h2>Otto live manuscript review</h2>
+        <p class="subtle">This build now supports a real backend search/API layer. Local variant cards remain as fallback, but Otto can call live scholarly and web sources when the backend is running.</p>
+        <div class="toolbar wrap">
+          <button id="ottoRefreshBtn" class="btn btn-primary">Check backend</button>
+        </div>
+        <div id="ottoStatus" class="otto-status"></div>
+        <div class="otto-stats">
+          <div><strong id="ottoVariantCount">0</strong><span>known variants</span></div>
+          <div><strong id="ottoBookCount">0</strong><span>books covered</span></div>
+          <div><strong id="ottoCurrentCount">0</strong><span>in current chapter</span></div>
+        </div>
+        <div id="ottoChapterLive"></div>
+        <div id="ottoFindings" class="result-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="page">
+      <div class="panel">
+        <h2>Tools</h2>
+        <p class="subtle">Export your notes, highlights, and saved verses as a JSON backup file.</p>
+        <div class="toolbar wrap">
+          <button id="exportBtn" class="btn btn-primary">Export data</button>
+          <label class="btn">Import data<input id="importInput" type="file" accept="application/json" hidden></label>
+          <button id="clearSpeechBtn" class="btn">Reset Eve voices</button>
+        </div>
+        <h2>Build notes</h2>
+        <ul class="bullets">
+          <li>Works best on Android Chrome when served over HTTPS or localhost.</li>
+          <li>PWA install is enabled with a manifest and service worker.</li>
+          <li>This build bundles KJV text and a local representative variant dataset.</li>
+          <li>Otto live search requires the Node backend in the <code>backend</code> folder.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <aside id="versePanel" class="drawer" aria-hidden="true">
+    <div class="drawer-sheet">
+      <div class="drawer-head">
+        <div>
+          <div id="panelRef" class="panel-ref"></div>
+          <div id="panelVerse" class="panel-verse"></div>
+        </div>
+        <button id="closePanelBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="toolbar wrap">
+          <button id="saveVerseBtn" class="btn">Save verse</button>
+          <button class="btn highlight-btn" data-color="yellow">Highlight yellow</button>
+          <button class="btn highlight-btn" data-color="green">Highlight green</button>
+          <button class="btn highlight-btn" data-color="pink">Highlight pink</button>
+          <button class="btn highlight-btn" data-color="orange">Highlight orange</button>
+          <button id="speakVerseBtn" class="btn btn-voice">Eve: Read verse</button>
+          <button id="ottoLiveVerseBtn" class="btn btn-primary">Otto: Live search</button>
+        </div>
+        <div id="variantCard" class="info-card hidden"></div>
+        <div id="liveVariantCard" class="info-card hidden"></div>
+        <div class="info-card">
+          <div class="card-title">Cross references</div>
+          <div id="crossRefs" class="pill-list"></div>
+        </div>
+        <div class="info-card">
+          <div class="card-title">Verse note</div>
+          <textarea id="noteInput" class="note-input" placeholder="Write a study note for this verse"></textarea>
+          <div class="toolbar">
+            <button id="saveNoteBtn" class="btn btn-primary">Save note</button>
+            <button id="deleteNoteBtn" class="btn">Delete note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="bible-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
